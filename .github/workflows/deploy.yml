@@ -1,0 +1,153 @@
+name: Deploy Agora
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [game-published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.catalog.outputs.matrix }}
+    steps:
+      - name: Check out Agora
+        uses: actions/checkout@v6
+
+      - name: Read and validate catalog
+        id: catalog
+        run: node scripts/catalog-matrix.mjs >> "$GITHUB_OUTPUT"
+
+  build-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Agora
+        uses: actions/checkout@v6
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify Agora
+        run: pnpm verify
+
+      - name: Build the Pages shell
+        run: pnpm build:pages
+
+      - name: Upload the shell
+        uses: actions/upload-artifact@v4
+        with:
+          name: agora-shell
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+
+  build-games:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Check out ${{ matrix.repository }}
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          token: ${{ secrets.GAME_REPOS_TOKEN }}
+          path: game
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: game/package.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: game/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: game
+
+      - name: Verify game
+        run: pnpm verify
+        working-directory: game
+
+      - name: Build game for Agora
+        run: pnpm build --base=/agora/games/${{ matrix.id }}/
+        working-directory: game
+
+      - name: Stage game artifact
+        run: |
+          mkdir -p game-payload/games/${{ matrix.id }}
+          cp -R game/dist/. game-payload/games/${{ matrix.id }}/
+
+      - name: Upload game artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-${{ matrix.id }}
+          path: game-payload
+          if-no-files-found: error
+          retention-days: 1
+
+  assemble:
+    needs: [build-shell, build-games]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Agora
+        uses: actions/checkout@v6
+
+      - name: Download Agora shell
+        uses: actions/download-artifact@v4
+        with:
+          name: agora-shell
+          path: dist
+
+      - name: Download game builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: game-*
+          path: .game-artifacts
+          merge-multiple: true
+
+      - name: Assemble the single Pages site
+        run: node scripts/assemble-site.mjs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: assemble
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Agora Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

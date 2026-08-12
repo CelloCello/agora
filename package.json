@@ -1,0 +1,44 @@
+{
+  "name": "agora",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A curated public square for small browser games.",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:pages": "pnpm build --base=/agora/",
+    "preview": "vite preview",
+    "preview:site": "vite preview --outDir site --base=/agora/",
+    "typecheck": "tsc -b --pretty false",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "catalog:check": "node scripts/catalog-matrix.mjs --check",
+    "catalog:matrix": "node scripts/catalog-matrix.mjs",
+    "assemble": "node scripts/assemble-site.mjs",
+    "assemble:local": "node scripts/build-local-site.mjs",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:run && pnpm catalog:check && pnpm build"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.15.0",
+    "eslint": "^10.8.1",
+    "globals": "^17.9.0",
+    "jsdom": "^30.0.1",
+    "prettier": "^3.9.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.67.0",
+    "vite": "^8.2.1",
+    "vitest": "^4.1.10"
+  }
+}
