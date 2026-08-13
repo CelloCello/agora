@@ -17,18 +17,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  prepare:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.catalog.outputs.matrix }}
-    steps:
-      - name: Check out Agora
-        uses: actions/checkout@v6
-
-      - name: Read and validate catalog
-        id: catalog
-        run: node scripts/catalog-matrix.mjs >> "$GITHUB_OUTPUT"
-
   build-shell:
     runs-on: ubuntu-latest
     steps:
@@ -62,54 +50,30 @@ jobs:
           retention-days: 1
 
   build-games:
-    needs: prepare
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: true
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
-      - name: Check out ${{ matrix.repository }}
+      - name: Check out Agora
         uses: actions/checkout@v6
-        with:
-          repository: ${{ matrix.repository }}
-          ref: ${{ matrix.ref }}
-          token: ${{ secrets.GAME_REPOS_TOKEN }}
-          path: game
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          package_json_file: game/package.json
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: pnpm
-          cache-dependency-path: game/pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: game
+      - name: Build registered games
+        env:
+          GAME_REPOS_TOKEN: ${{ secrets.GAME_REPOS_TOKEN }}
+          GAME_SOURCES_JSON: ${{ secrets.GAME_SOURCES_JSON }}
+        run: node scripts/build-games-ci.mjs
 
-      - name: Verify game
-        run: pnpm verify
-        working-directory: game
-
-      - name: Build game for Agora
-        run: pnpm build --base=/agora/games/${{ matrix.id }}/
-        working-directory: game
-
-      - name: Stage game artifact
-        run: |
-          mkdir -p game-payload/games/${{ matrix.id }}
-          cp -R game/dist/. game-payload/games/${{ matrix.id }}/
-
-      - name: Upload game artifact
+      - name: Upload game builds
         uses: actions/upload-artifact@v4
         with:
-          name: game-${{ matrix.id }}
-          path: game-payload
+          name: game-builds
+          path: .game-artifacts
           if-no-files-found: error
           retention-days: 1
 
@@ -129,12 +93,16 @@ jobs:
       - name: Download game builds
         uses: actions/download-artifact@v4
         with:
-          pattern: game-*
+          name: game-builds
           path: .game-artifacts
-          merge-multiple: true
 
       - name: Assemble the single Pages site
         run: node scripts/assemble-site.mjs
+
+      - name: Check public site metadata
+        env:
+          GAME_SOURCES_JSON: ${{ secrets.GAME_SOURCES_JSON }}
+        run: node scripts/public-build-check.mjs --directory site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

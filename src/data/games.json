@@ -5,8 +5,6 @@
       "title": "Downstairs",
       "tagline": "Keep the cat moving. The city only goes one way.",
       "description": "Guide a jumping cat between apartment windowsills, dodge broken glass, and descend farther each time the building picks up speed.",
-      "repository": "CelloCello/downstairs",
-      "ref": "main",
       "cover": "covers/downstairs.webp",
       "genres": ["Arcade", "Endless"],
       "controls": "Keyboard and touch",

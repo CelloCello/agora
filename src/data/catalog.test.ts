@@ -6,8 +6,6 @@ const game = {
   title: 'Downstairs',
   tagline: 'Keep moving.',
   description: 'A small game.',
-  repository: 'CelloCello/downstairs',
-  ref: 'main',
   cover: 'covers/downstairs.webp',
   genres: ['Arcade'],
   controls: 'Keyboard and touch',
@@ -26,16 +24,19 @@ describe('catalog', () => {
     );
   });
 
-  it('rejects unsafe repository, ref, and missing fields', () => {
-    expect(() => parseCatalog({ games: [{ ...game, repository: 'downstairs' }] })).toThrow(
-      'owner/repo',
-    );
-    expect(() => parseCatalog({ games: [{ ...game, ref: 'main; echo secret' }] })).toThrow(
-      'safe Git reference',
+  it('rejects unsafe cover paths and missing fields', () => {
+    expect(() => parseCatalog({ games: [{ ...game, cover: 'covers/../secret.webp' }] })).toThrow(
+      'safe image path',
     );
     expect(() => parseCatalog({ games: [{ ...game, description: '' }] })).toThrow(
       'description must be a non-empty string',
     );
+  });
+
+  it('rejects deployment fields from the public catalog', () => {
+    expect(() =>
+      parseCatalog({ games: [{ ...game, repository: 'example/private-game' }] }),
+    ).toThrow('not public catalog metadata');
   });
 
   it('requires one featured game when games exist', () => {

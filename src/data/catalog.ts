@@ -3,8 +3,6 @@ export interface GameEntry {
   title: string;
   tagline: string;
   description: string;
-  repository: string;
-  ref: string;
   cover: string;
   genres: string[];
   controls: string;
@@ -16,9 +14,17 @@ export interface GameCatalog {
 }
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const REPOSITORY_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-const REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const COVER_PATTERN = /^covers\/[A-Za-z0-9][A-Za-z0-9._/-]*\.(?:avif|png|webp)$/;
+const PUBLIC_GAME_FIELDS = new Set([
+  'id',
+  'title',
+  'tagline',
+  'description',
+  'cover',
+  'genres',
+  'controls',
+  'featured',
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -36,18 +42,14 @@ function parseGame(value: unknown, index: number): GameEntry {
   if (!isRecord(value)) throw new Error(`games[${index}] must be an object.`);
 
   const prefix = `games[${index}]`;
+  const unexpectedField = Object.keys(value).find((field) => !PUBLIC_GAME_FIELDS.has(field));
+  if (unexpectedField) {
+    throw new Error(`${prefix}.${unexpectedField} is not public catalog metadata.`);
+  }
   const id = requiredString(value.id, `${prefix}.id`);
-  const repository = requiredString(value.repository, `${prefix}.repository`);
-  const ref = requiredString(value.ref, `${prefix}.ref`);
   const cover = requiredString(value.cover, `${prefix}.cover`);
 
   if (!ID_PATTERN.test(id)) throw new Error(`${prefix}.id must be a safe lowercase slug.`);
-  if (!REPOSITORY_PATTERN.test(repository)) {
-    throw new Error(`${prefix}.repository must use the owner/repo format.`);
-  }
-  if (!REF_PATTERN.test(ref) || ref.includes('..') || ref.includes('//')) {
-    throw new Error(`${prefix}.ref is not a safe Git reference.`);
-  }
   if (!COVER_PATTERN.test(cover) || cover.includes('..') || cover.includes('//')) {
     throw new Error(`${prefix}.cover must be a safe image path under covers/.`);
   }
@@ -68,8 +70,6 @@ function parseGame(value: unknown, index: number): GameEntry {
     title: requiredString(value.title, `${prefix}.title`),
     tagline: requiredString(value.tagline, `${prefix}.tagline`),
     description: requiredString(value.description, `${prefix}.description`),
-    repository,
-    ref,
     cover,
     genres,
     controls: requiredString(value.controls, `${prefix}.controls`),

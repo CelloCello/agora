@@ -12,8 +12,6 @@ const catalog: GameCatalog = {
       title: 'Downstairs',
       tagline: 'Keep moving.',
       description: 'A small game.',
-      repository: 'CelloCello/downstairs',
-      ref: 'main',
       cover: 'covers/downstairs.webp',
       genres: ['Arcade'],
       controls: 'Keyboard and touch',

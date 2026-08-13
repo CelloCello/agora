@@ -1,33 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { buildMatrix, validateCatalog } from './catalog-validation.mjs';
+import { validateCatalog } from './catalog-validation.mjs';
 
 const game = {
-  id: 'downstairs',
-  title: 'Downstairs',
+  id: 'sample-game',
+  title: 'Sample Game',
   tagline: 'Keep moving.',
   description: 'A small game.',
-  repository: 'CelloCello/downstairs',
-  ref: 'main',
-  cover: 'covers/downstairs.webp',
+  cover: 'covers/sample-game.webp',
   genres: ['Arcade'],
-  controls: 'Keyboard and touch',
+  controls: 'Keyboard',
   featured: true,
 };
 
 describe('deployment catalog', () => {
-  it('creates a minimal build matrix', () => {
-    const catalog = validateCatalog({ games: [game] });
-    expect(buildMatrix(catalog)).toEqual({
-      include: [{ id: 'downstairs', repository: 'CelloCello/downstairs', ref: 'main' }],
-    });
+  it('validates public catalog metadata without deployment fields', () => {
+    expect(validateCatalog({ games: [game] })).toEqual({ games: [game] });
   });
 
-  it('rejects traversal in deployment fields', () => {
-    expect(() => validateCatalog({ games: [{ ...game, ref: '../main' }] })).toThrow(
-      'safe Git reference',
-    );
+  it('rejects unsafe public paths', () => {
     expect(() => validateCatalog({ games: [{ ...game, cover: 'covers/../secret.webp' }] })).toThrow(
       'safe image path',
+    );
+  });
+
+  it('rejects deployment fields from public metadata', () => {
+    expect(() => validateCatalog({ games: [{ ...game, ref: 'private-release' }] })).toThrow(
+      'not public catalog metadata',
     );
   });
 });

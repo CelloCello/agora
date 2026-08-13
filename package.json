@@ -20,11 +20,11 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
-    "catalog:check": "node scripts/catalog-matrix.mjs --check",
-    "catalog:matrix": "node scripts/catalog-matrix.mjs",
+    "catalog:check": "node scripts/catalog-check.mjs",
+    "public:check": "node scripts/public-build-check.mjs",
     "assemble": "node scripts/assemble-site.mjs",
     "assemble:local": "node scripts/build-local-site.mjs",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:run && pnpm catalog:check && pnpm build"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:run && pnpm catalog:check && pnpm build && pnpm public:check"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.8"

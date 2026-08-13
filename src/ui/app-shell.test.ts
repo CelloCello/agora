@@ -9,8 +9,6 @@ const catalog: GameCatalog = {
       title: 'Downstairs',
       tagline: 'Keep moving.',
       description: 'Guide a jumping cat.',
-      repository: 'CelloCello/downstairs',
-      ref: 'main',
       cover: 'covers/downstairs.webp',
       genres: ['Arcade', 'Endless'],
       controls: 'Keyboard and touch',
@@ -41,7 +39,6 @@ describe('app shell', () => {
       'Open a door, play for a while, come back whenever.',
     );
     expect(root.querySelector('.site-footer')?.textContent).toBe('Built for the open web.');
-    expect(root.textContent).not.toContain('CelloCello');
   });
 
   it('renders an informative empty state', () => {

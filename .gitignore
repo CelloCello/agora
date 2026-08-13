@@ -2,8 +2,12 @@ node_modules/
 dist/
 site/
 .game-artifacts/
+.game-checkouts/
 coverage/
 .DS_Store
+.env
+.env.*
+!.env.example
 *.local
 *.log
 *.tsbuildinfo

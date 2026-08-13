@@ -6,10 +6,9 @@ brand
 
 ## Users
 
-Agora is for friends, curious browser-game players, and people discovering CelloCello's
-small independent games. Visitors arrive on phones or desktops and should understand what
-is available, feel the character of each work, and begin playing without setup or an
-account.
+Agora is for friends, curious browser-game players, and people discovering small independent
+games. Visitors arrive on phones or desktops and should understand what is available, feel
+the character of each work, and begin playing without setup or an account.
 
 ## Product Purpose
 
