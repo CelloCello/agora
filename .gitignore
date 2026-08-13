@@ -3,6 +3,7 @@ dist/
 site/
 .game-artifacts/
 .game-checkouts/
+game-builds/
 coverage/
 .DS_Store
 .env

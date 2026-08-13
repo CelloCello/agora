@@ -9,7 +9,7 @@ import { readGameSources } from './game-sources.mjs';
 
 const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CHECKOUTS_ROOT = path.join(PROJECT_ROOT, '.game-checkouts');
-const ARTIFACTS_ROOT = path.join(PROJECT_ROOT, '.game-artifacts');
+const ARTIFACTS_ROOT = path.join(PROJECT_ROOT, 'game-builds');
 const catalog = validateCatalog(
   JSON.parse(await readFile(path.join(PROJECT_ROOT, 'src/data/games.json'), 'utf8')),
 );
